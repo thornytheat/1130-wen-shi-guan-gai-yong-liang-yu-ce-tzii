@@ -6,7 +6,7 @@ from greenhouse.watering_ledger.contracts import WaterSlip, RecordError
 
 @pytest.fixture
 def document():
-    return {'ticket': 'TICKET', 'zone': 'ZONE', 'pump': 'PUMP', 'opening_l': 0.0, 'closing_l': 0.0, 'logged_min': 0, 'revision': 1}
+    return {'ticket': 'TICKET', 'zone': 'ZONE', 'pump': 'PUMP', 'opening_l': 0.0, 'closing_l': 0.0, 'logged_min': 0, 'revision': 1, 'day': 1, 'published_day': 1}
 
 
 def test_contract_round_trip(document):

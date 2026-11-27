@@ -4,6 +4,10 @@ from dataclasses import dataclass
 
 from .contracts import DailyTarget, RecordError, Rejection
 from .analysis import WaterModel, spread, solve, train, forecast, predict, rule_reference
+from .reconciliation import (
+    FULL, LIMITED, CONFLICT, UNMETERED,
+    ReconciledDay, reconcile, full_supply_examples, count_by_status,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -46,3 +50,11 @@ def inspect(documents: Iterable[Mapping]) -> Intake:
 
 
 from .forecast_audit import backtest, benchmark_choice, summarize
+
+__all__ = [
+    "inspect", "WaterModel", "spread", "solve", "train", "forecast", "predict",
+    "rule_reference", "backtest", "benchmark_choice", "summarize",
+    "FULL", "LIMITED", "CONFLICT", "UNMETERED",
+    "ReconciledDay", "reconcile",
+    "full_supply_examples", "count_by_status",
+]

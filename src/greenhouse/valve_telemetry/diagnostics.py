@@ -57,7 +57,7 @@ def diagnose(readings, *, max_idle_flow=4.5, pressure_deviation=35):
 def combine_deficits(draft, schedule, diagnoses):
     without_assignment={row["zone"] for row in schedule if row["unassigned_l"]>0}
     defect_zones={row.zone for row in diagnoses if row.reason!="通过"}
-    priorities={"遥测断档":10,"根区探头不足":9,"需水工况未见":8,"根区过湿":7,"校准样本不足":6,"最小需水额度不足":5}
+    priorities={"遥测断档":10,"根区探头不足":9,"需水工况未见":8,"根区过湿":7,"校准样本不足":6,"最小需水额度不足":5,"足量样本不足，暂停自动配水":11}
     warnings=[]
     for proposal in draft:
         status=proposal["reason"]

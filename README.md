@@ -14,10 +14,12 @@ docker compose up --build -d
 
 - 阀门遥测 `valve_telemetry`
 - 根区水分 `rootzone_history`
-- 蒸腾回归 `evapotranspiration`
+- 蒸腾回归 `evapotranspiration`（含历史配水与计量对账：足量实灌作实值、限水实灌作下限、冲突棚日退出）
 - 偏差检验 `moisture_band`
 - 分区拨水 `irrigation_quota`
 - 农事账目 `watering_ledger`
+
+历史计量样例 `sample_data/water_history_slips.ndjson` 按棚日与根区记录对账，当班计量单 `sample_data/water_shift_slips.ndjson` 仅用于第 29 班授权核对。
 
 ## 查看运行结果
 

@@ -8,10 +8,12 @@
 |---|---|---|---|---|
 | M1 阀门遥测 | 按阀门及测点窗口汇总可核验的补水流量 | 运行证据第 1 段 | `src/greenhouse/valve_telemetry/contracts.py` `src/greenhouse/valve_telemetry/analysis.py` `src/greenhouse/valve_telemetry/service.py` | `tests/test_valve_telemetry.py` |
 | M2 根区水分 | 隔离未来观测和非目标深度 | 运行证据第 2 段 | `src/greenhouse/rootzone_history/contracts.py` `src/greenhouse/rootzone_history/analysis.py` `src/greenhouse/rootzone_history/service.py` | `tests/test_rootzone_history.py` |
-| M3 蒸腾回归 | 用时间隔离数据训练岭回归并与历史水量对照 | 运行证据第 3 段 | `src/greenhouse/evapotranspiration/contracts.py` `src/greenhouse/evapotranspiration/analysis.py` `src/greenhouse/evapotranspiration/service.py` | `tests/test_evapotranspiration.py` |
+| M3 蒸腾回归 | 用时间隔离数据训练岭回归并与历史水量对照 | 运行证据第 3 段 | `src/greenhouse/evapotranspiration/contracts.py` `src/greenhouse/evapotranspiration/analysis.py` `src/greenhouse/evapotranspiration/reconciliation.py` `src/greenhouse/evapotranspiration/forecast_audit.py` `src/greenhouse/evapotranspiration/service.py` | `tests/test_evapotranspiration.py` `tests/test_reconciliation.py` |
 | M4 偏差检验 | 记录残差区间，联锁缺测和工况漂移 | 运行证据第 4 段 | `src/greenhouse/moisture_band/contracts.py` `src/greenhouse/moisture_band/analysis.py` `src/greenhouse/moisture_band/service.py` | `tests/test_moisture_band.py` |
 | M5 分区拨水 | 联合班次水源、泵组和阀门开启窗口做分配 | 运行证据第 5 段 | `src/greenhouse/irrigation_quota/contracts.py` `src/greenhouse/irrigation_quota/analysis.py` `src/greenhouse/irrigation_quota/service.py` | `tests/test_irrigation_quota.py` |
 | M6 农事账目 | 以计量单和分区授权核对超额领用 | 运行证据第 6 段 | `src/greenhouse/watering_ledger/contracts.py` `src/greenhouse/watering_ledger/analysis.py` `src/greenhouse/watering_ledger/service.py` | `tests/test_watering_ledger.py` |
+
+历史计量样例见 `sample_data/water_history_slips.ndjson`，当班计量单仍为 `sample_data/water_shift_slips.ndjson`。两类计量单都带 `day` 与 `published_day`，前者用于棚日对账，后者控制回放可见性。
 
 ## 陷阱登记
 
@@ -26,3 +28,8 @@
 | TRAP-43 | 无剩余有效校准集 | 空桶误报正常 | 保留空状态并停止拨水 | `src/greenhouse/moisture_band/analysis.py` | `tests/test_moisture_band.py::test_empty_validation_keeps_uncertainty_unknown` |
 | TRAP-44 | 当日光照超出历史范围 | 超自然幅度仍生成授权 | 超分布工况显式挂起 | `src/greenhouse/moisture_band/analysis.py` | `tests/test_moisture_band.py::test_shift_distance_disables_high_demand` |
 | TRAP-53 | 推断批并入超常工况 | 训练缩放被新批次改变 | 固定训练期统计量 | `src/greenhouse/evapotranspiration/analysis.py` | `tests/test_evapotranspiration.py::test_one_zone_prediction_is_independent_of_batch_population` |
+| TRAP-54 | 高光限水日被直接丢弃 | 漏掉最缺水工况，回归看不到高需水特征 | 限水实灌保留为需水下限证据，但不进拟合与指标 | `src/greenhouse/evapotranspiration/reconciliation.py` | `tests/test_reconciliation.py::test_restricted_day_is_kept_as_lower_bound_not_demand` |
+| TRAP-55 | 把限水实灌量当作需水实值 | 高光日需水被系统性低估 | 仅足量实灌（计划量 92% 以上）作实值，限水日只作下限 | `src/greenhouse/evapotranspiration/reconciliation.py` | `tests/test_reconciliation.py::test_tolerance_boundary_matches_ledger_allowance` |
+| TRAP-56 | 计量单同修订冲突或表计倒退 | 矛盾账目污染回归标签 | 冲突棚日整体退出拟合并登记原因 | `src/greenhouse/evapotranspiration/reconciliation.py` | `tests/test_reconciliation.py::test_duplicate_same_revision_slip_evicts_zone_day` |
+| TRAP-57 | 计量记录延迟上传 | 晚到数据改变入账前的回放结论 | 计量单按发布日截断，发布日不早于试算日则不可见 | `src/greenhouse/evapotranspiration/reconciliation.py` | `tests/test_reconciliation.py::test_late_published_slip_is_hidden_before_booking_day` |
+| TRAP-58 | 作物足量实值样本过少 | 区间校准失真仍自动拨水 | 足量样本不足四个时该作物暂停自动配水 | `src/greenhouse/pipeline.py` | `tests/test_batch_replay.py::test_crop_without_enough_full_supply_days_is_suspended` |

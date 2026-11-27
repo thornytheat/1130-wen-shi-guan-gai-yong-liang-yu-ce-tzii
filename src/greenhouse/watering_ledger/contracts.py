@@ -51,6 +51,8 @@ class WaterSlip:
     closing_l: float
     logged_min: int
     revision: int
+    day: int
+    published_day: int
 
     @classmethod
     def parse(cls, document: Mapping) -> "WaterSlip":
@@ -63,6 +65,8 @@ class WaterSlip:
         closing_l = magnitude(document, 'closing_l', 0, 500000, whole=False)
         logged_min = magnitude(document, 'logged_min', 0, 1439, whole=True)
         revision = magnitude(document, 'revision', 1, 10000, whole=True)
+        day = magnitude(document, 'day', 1, 365, whole=True)
+        published_day = magnitude(document, 'published_day', 1, 365, whole=True)
         return cls(
             ticket=ticket,
             zone=zone,
@@ -71,7 +75,13 @@ class WaterSlip:
             closing_l=closing_l,
             logged_min=logged_min,
             revision=revision,
+            day=day,
+            published_day=published_day,
         )
+
+    @property
+    def delivered_l(self) -> float:
+        return round(self.closing_l - self.opening_l, 3)
 
     def evidence(self) -> dict:
         return {
@@ -82,6 +92,8 @@ class WaterSlip:
             'closing_l': self.closing_l,
             'logged_min': self.logged_min,
             'revision': self.revision,
+            'day': self.day,
+            'published_day': self.published_day,
         }
 
 
